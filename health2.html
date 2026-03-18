@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCore AI — Intelligent Health Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #03080f;
+  --bg1: #060e1a;
+  --bg2: #091626;
+  --card: #0c1d31;
+  --card2: #0f2440;
+  --border: rgba(30,160,255,0.1);
+  --border2: rgba(30,160,255,0.2);
+  --c1: #1ea0ff;
+  --c2: #00e5b0;
+  --c3: #ff3860;
+  --c4: #ffad2e;
+  --c5: #bf5fff;
+  --text: #ddeeff;
+  --text2: #8badc8;
+  --text3: #4a7090;
+  --r: 16px;
+  --r2: 12px;
+  --shadow: 0 8px 40px rgba(0,0,0,0.5);
+  --glow1: 0 0 40px rgba(30,160,255,0.15);
+  --glow2: 0 0 40px rgba(0,229,176,0.15);
+  --glow3: 0 0 40px rgba(255,56,96,0.2);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ANIMATED BACKGROUND */
+.bg-orbs {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+}
+.orb {
+  position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.07;
+  animation: orbFloat 20s ease-in-out infinite;
+}
+.orb1 { width: 600px; height: 600px; background: var(--c1); top: -200px; left: -100px; animation-delay: 0s; }
+.orb2 { width: 400px; height: 400px; background: var(--c2); bottom: -100px; right: -100px; animation-delay: -7s; }
+.orb3 { width: 300px; height: 300px; background: var(--c3); top: 50%; left: 60%; animation-delay: -14s; }
+@keyframes orbFloat {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(30px,-30px) scale(1.05); }
+  66% { transform: translate(-20px,20px) scale(0.95); }
+}
+
+/* NOISE TEXTURE */
+body::after {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 150px;
+}
+
+/* ─── SIDEBAR NAV ─── */
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0; width: 72px;
+  background: rgba(6,14,26,0.95); backdrop-filter: blur(20px);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 20px 0; gap: 6px; z-index: 100;
+}
+.sidebar-logo {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--c1), var(--c2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; margin-bottom: 16px; flex-shrink: 0;
+  box-shadow: var(--glow1);
+}
+.nav-item {
+  width: 48px; height: 48px; border-radius: 12px;
+  background: none; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; transition: all 0.2s; position: relative;
+  color: var(--text3);
+}
+.nav-item:hover { background: var(--card); color: var(--text2); }
+.nav-item.active { background: rgba(30,160,255,0.15); color: var(--c1); box-shadow: 0 0 20px rgba(30,160,255,0.2); }
+.nav-item .nav-tooltip {
+  position: absolute; left: 62px; background: var(--card2);
+  border: 1px solid var(--border2); color: var(--text);
+  font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 8px;
+  white-space: nowrap; pointer-events: none; opacity: 0;
+  transition: opacity 0.15s; z-index: 200;
+}
+.nav-item:hover .nav-tooltip { opacity: 1; }
+.nav-divider { width: 32px; height: 1px; background: var(--border); margin: 8px 0; }
+.sos-nav {
+  margin-top: auto; width: 48px; height: 48px; border-radius: 12px;
+  background: linear-gradient(135deg, #ff3860, #c0143c);
+  border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 18px; box-shadow: 0 0 20px rgba(255,56,96,0.4);
+  animation: sosPulse 2.5s ease-in-out infinite;
+}
+@keyframes sosPulse {
+  0%,100% { box-shadow: 0 0 20px rgba(255,56,96,0.4); }
+  50% { box-shadow: 0 0 35px rgba(255,56,96,0.7), 0 0 60px rgba(255,56,96,0.2); }
+}
+
+/* ─── MAIN CONTENT ─── */
+.main { margin-left: 72px; min-height: 100vh; position: relative; z-index: 2; }
+.page { display: none; padding: 28px 32px; min-height: 100vh; }
+.page.active { display: block; animation: pageIn 0.35s cubic-bezier(0.25,0.46,0.45,0.94); }
+@keyframes pageIn {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ─── TYPOGRAPHY ─── */
+.page-title {
+  font-family: 'Outfit', sans-serif; font-size: 28px; font-weight: 800;
+  letter-spacing: -0.5px; margin-bottom: 4px;
+}
+.page-sub { font-size: 14px; color: var(--text2); margin-bottom: 28px; }
+.section-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 2px; color: var(--text3);
+  text-transform: uppercase; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ─── CARDS ─── */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 22px;
+}
+.card-sm { border-radius: var(--r2); padding: 16px; }
+
+/* ─── BADGE ─── */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px;
+  letter-spacing: 0.3px;
+}
+.badge-blue { background: rgba(30,160,255,0.12); color: var(--c1); border: 1px solid rgba(30,160,255,0.2); }
+.badge-green { background: rgba(0,229,176,0.12); color: var(--c2); border: 1px solid rgba(0,229,176,0.2); }
+.badge-red { background: rgba(255,56,96,0.12); color: var(--c3); border: 1px solid rgba(255,56,96,0.2); }
+.badge-yellow { background: rgba(255,173,46,0.12); color: var(--c4); border: 1px solid rgba(255,173,46,0.2); }
+.badge-purple { background: rgba(191,95,255,0.12); color: var(--c5); border: 1px solid rgba(191,95,255,0.2); }
+
+/* ─── BUTTONS ─── */
+.btn {
+  font-family: 'Outfit', sans-serif; font-weight: 600; cursor: pointer;
+  border: none; border-radius: 10px; transition: all 0.2s; font-size: 14px;
+  display: inline-flex; align-items: center; gap: 8px; justify-content: center;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--c1), #0077cc);
+  color: white; padding: 12px 22px;
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: var(--glow1); }
+.btn-danger {
+  background: linear-gradient(135deg, #ff3860, #c0143c);
+  color: white; padding: 12px 22px;
+}
+.btn-danger:hover { transform: translateY(-1px); box-shadow: var(--glow3); }
+.btn-ghost {
+  background: var(--card2); border: 1px solid var(--border);
+  color: var(--text2); padding: 10px 18px;
+}
+.btn-ghost:hover { border-color: var(--c1); color: var(--c1); }
+.btn-sm { padding: 7px 14px; font-size: 12px; border-radius: 8px; }
+
+/* ─── INPUTS ─── */
+.input {
+  width: 100%; background: var(--bg2); border: 1px solid var(--border);
+  color: var(--text); font-family: 'Outfit', sans-serif; font-size: 14px;
+  padding: 12px 16px; border-radius: 10px; outline: none; transition: all 0.2s;
+}
+.input:focus { border-color: var(--c1); box-shadow: 0 0 0 3px rgba(30,160,255,0.08); }
+.input::placeholder { color: var(--text3); }
+
+/* ─── LIVE DOT ─── */
+.live-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--c2);
+  display: inline-block; animation: liveBlink 1.4s ease-in-out infinite;
+}
+@keyframes liveBlink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+
+/* ═══════════════════════════════════
+   HOME PAGE
+═══════════════════════════════════ */
+.home-hero {
+  background: linear-gradient(135deg, rgba(30,160,255,0.06), rgba(0,229,176,0.04));
+  border: 1px solid var(--border); border-radius: 20px;
+  padding: 52px 48px; margin-bottom: 28px; position: relative; overflow: hidden;
+}
+.home-hero::before {
+  content: ''; position: absolute; right: -60px; top: -60px;
+  width: 380px; height: 380px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(30,160,255,0.08), transparent);
+}
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(30,160,255,0.08); border: 1px solid rgba(30,160,255,0.15);
+  color: var(--c1); font-size: 12px; font-weight: 600; padding: 6px 14px;
+  border-radius: 100px; margin-bottom: 20px; letter-spacing: 0.5px;
+}
+.hero-title {
+  font-family: 'Outfit', sans-serif; font-size: clamp(32px,4vw,58px);
+  font-weight: 800; line-height: 1.08; letter-spacing: -1.5px; margin-bottom: 18px;
+}
+.hero-title .hl {
+  background: linear-gradient(90deg, var(--c1) 0%, var(--c2) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero-desc { font-size: 16px; color: var(--text2); line-height: 1.7; max-width: 540px; margin-bottom: 28px; }
+.hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+.feature-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px;
+}
+@media(max-width:900px){ .feature-grid { grid-template-columns: 1fr 1fr; } }
+.feat-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--r);
+  padding: 24px; cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden;
+}
+.feat-card::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent 60%, rgba(30,160,255,0.04));
+  opacity: 0; transition: opacity 0.25s;
+}
+.feat-card:hover { border-color: var(--border2); transform: translateY(-3px); box-shadow: var(--glow1); }
+.feat-card:hover::after { opacity: 1; }
+.feat-icon { font-size: 30px; margin-bottom: 14px; }
+.feat-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.feat-card p { font-size: 12px; color: var(--text2); line-height: 1.6; }
+.stat-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+.stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r2); padding: 20px; }
+.stat-num { font-family: 'Outfit', sans-serif; font-size: 28px; font-weight: 800; color: var(--c1); }
+.stat-label { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+/* ═══════════════════════════════════
+   AI CHATBOT PAGE
+═══════════════════════════════════ */
+.chat-wrap { display: grid; grid-template-columns: 1fr 300px; gap: 20px; height: calc(100vh - 100px); }
+.chat-panel { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
+.chat-top {
+  padding: 18px 22px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 14px;
+  background: linear-gradient(90deg, rgba(30,160,255,0.04), transparent);
+}
+.bot-avatar {
+  width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--c1), var(--c2));
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+  box-shadow: var(--glow1);
+}
+.bot-name { font-weight: 700; font-size: 15px; }
+.bot-status { font-size: 11px; color: var(--c2); display: flex; align-items: center; gap: 5px; margin-top: 1px; }
+.chat-actions { margin-left: auto; display: flex; gap: 8px; }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 9px; background: var(--card2);
+  border: 1px solid var(--border); color: var(--text2); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 15px; transition: all 0.2s;
+}
+.icon-btn:hover { border-color: var(--c1); color: var(--c1); }
+.icon-btn.active { background: rgba(255,56,96,0.15); border-color: rgba(255,56,96,0.4); color: var(--c3); }
+.messages-area { flex: 1; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.messages-area::-webkit-scrollbar { width: 3px; }
+.messages-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.msg { max-width: 78%; animation: msgSlide 0.3s ease; }
+@keyframes msgSlide { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.msg.bot { align-self: flex-start; }
+.msg.user { align-self: flex-end; }
+.msg-name { font-size: 11px; color: var(--text3); margin-bottom: 5px; padding: 0 4px; }
+.msg.user .msg-name { text-align: right; }
+.bubble {
+  padding: 13px 17px; border-radius: 16px; font-size: 13.5px; line-height: 1.65;
+}
+.msg.bot .bubble {
+  background: var(--card2); border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+.msg.user .bubble {
+  background: linear-gradient(135deg, rgba(30,160,255,0.18), rgba(30,160,255,0.10));
+  border: 1px solid rgba(30,160,255,0.25); border-bottom-right-radius: 4px;
+}
+.diag-card {
+  margin-top: 12px; border-radius: 12px; overflow: hidden;
+  border: 1px solid rgba(30,160,255,0.15);
+}
+.diag-header {
+  padding: 12px 16px; display: flex; align-items: center; gap: 10px;
+  background: rgba(30,160,255,0.06); border-bottom: 1px solid rgba(30,160,255,0.1);
+}
+.diag-header h4 { font-size: 13px; font-weight: 700; color: var(--c1); }
+.diag-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.diag-row { display: flex; align-items: flex-start; gap: 10px; }
+.diag-lbl { font-size: 11px; font-weight: 600; color: var(--text3); min-width: 88px; text-transform: uppercase; letter-spacing: 0.5px; padding-top: 2px; }
+.diag-val { font-size: 13px; flex: 1; }
+.med-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.med-chip {
+  font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px;
+  background: rgba(0,229,176,0.1); color: var(--c2); border: 1px solid rgba(0,229,176,0.2);
+}
+.diag-footer {
+  padding: 10px 16px; background: rgba(255,173,46,0.04);
+  border-top: 1px solid rgba(255,173,46,0.1);
+  font-size: 11px; color: var(--c4); display: flex; gap: 6px; align-items: flex-start;
+}
+.sev-bar-wrap { display: flex; align-items: center; gap: 10px; }
+.sev-bar { flex: 1; height: 6px; background: var(--bg2); border-radius: 3px; overflow: hidden; }
+.sev-fill { height: 100%; border-radius: 3px; transition: width 1.2s cubic-bezier(0.25,0.46,0.45,0.94); }
+
+.typing { display: flex; gap: 4px; padding: 13px 17px; background: var(--card2); border: 1px solid var(--border); border-radius: 16px; border-bottom-left-radius: 4px; width: fit-content; }
+.tdot { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); animation: tdot 1.2s ease-in-out infinite; }
+.tdot:nth-child(2){animation-delay:.2s} .tdot:nth-child(3){animation-delay:.4s}
+@keyframes tdot { 0%,60%,100%{transform:translateY(0);opacity:.4} 30%{transform:translateY(-6px);opacity:1} }
+
+.quick-symptoms { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 22px 14px; }
+.qchip {
+  background: var(--card2); border: 1px solid var(--border); color: var(--text2);
+  font-size: 12px; font-weight: 500; padding: 6px 13px; border-radius: 20px;
+  cursor: pointer; transition: all 0.18s;
+}
+.qchip:hover { border-color: var(--c1); color: var(--c1); background: rgba(30,160,255,0.06); }
+.chat-bottom {
+  padding: 14px 18px; border-top: 1px solid var(--border);
+  display: flex; gap: 10px; align-items: flex-end;
+}
+.chat-input-wrap { flex: 1; position: relative; }
+.chat-textarea {
+  width: 100%; background: var(--bg2); border: 1px solid var(--border);
+  color: var(--text); font-family: 'Outfit', sans-serif; font-size: 13.5px;
+  padding: 12px 16px; border-radius: 12px; outline: none; resize: none;
+  transition: border-color 0.2s; max-height: 100px; line-height: 1.5;
+}
+.chat-textarea:focus { border-color: var(--c1); }
+.chat-textarea::placeholder { color: var(--text3); }
+.send-btn {
+  width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--c1), #0077cc);
+  border: none; color: white; font-size: 16px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+}
+.send-btn:hover { transform: scale(1.05); box-shadow: var(--glow1); }
+.voice-mic {
+  width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+  background: var(--card2); border: 1px solid var(--border);
+  color: var(--text2); font-size: 17px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+}
+.voice-mic:hover { border-color: var(--c3); color: var(--c3); }
+.voice-mic.on { border-color: var(--c3); color: var(--c3); background: rgba(255,56,96,0.1); animation: micPulse 1s infinite; }
+@keyframes micPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+
+/* CHAT SIDEBAR */
+.chat-side { display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
+.chat-side::-webkit-scrollbar { display: none; }
+.body-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; }
+.bp {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 9px;
+  padding: 8px 4px; font-size: 10px; text-align: center; cursor: pointer;
+  transition: all 0.18s; color: var(--text3); line-height: 1.4;
+}
+.bp:hover { border-color: var(--border2); color: var(--text2); }
+.bp.sel { border-color: var(--c1); color: var(--c1); background: rgba(30,160,255,0.06); }
+.bp.pain { border-color: var(--c3); color: var(--c3); background: rgba(255,56,96,0.06); }
+
+/* ═══════════════════════════════════
+   NEARBY / MAP PAGE
+═══════════════════════════════════ */
+.nearby-wrap { display: grid; grid-template-columns: 320px 1fr; gap: 20px; height: calc(100vh - 100px); }
+.nearby-side { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+.nearby-side::-webkit-scrollbar { width: 3px; }
+.nearby-side::-webkit-scrollbar-thumb { background: var(--border); }
+.filter-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 2px; }
+.ftab {
+  font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 600;
+  padding: 7px 13px; border-radius: 8px; cursor: pointer; transition: all 0.18s;
+  background: var(--card2); border: 1px solid var(--border); color: var(--text3);
+  display: flex; align-items: center; gap: 5px;
+}
+.ftab:hover { color: var(--text2); border-color: var(--border2); }
+.ftab.on { background: rgba(30,160,255,0.1); border-color: var(--c1); color: var(--c1); }
+.place-item {
+  background: var(--card2); border: 1px solid var(--border); border-radius: var(--r2);
+  padding: 14px; cursor: pointer; transition: all 0.18s; margin-bottom: 8px;
+}
+.place-item:hover { border-color: var(--border2); }
+.place-item:last-child { margin-bottom: 0; }
+.place-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+.place-name { font-size: 13px; font-weight: 700; }
+.place-dist { font-size: 11px; color: var(--c1); font-weight: 600; background: rgba(30,160,255,0.1); padding: 3px 8px; border-radius: 6px; }
+.place-sub { font-size: 11px; color: var(--text2); margin-bottom: 6px; }
+.place-meta { display: flex; gap: 8px; align-items: center; }
+.blood-avail-grid { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.bg-chip { font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+.bg-avail { background: rgba(0,229,176,0.12); color: var(--c2); border: 1px solid rgba(0,229,176,0.2); }
+.bg-low { background: rgba(255,173,46,0.12); color: var(--c4); border: 1px solid rgba(255,173,46,0.2); }
+.bg-none { background: rgba(255,56,96,0.06); color: rgba(255,56,96,0.35); border: 1px solid rgba(255,56,96,0.1); text-decoration: line-through; }
+
+/* MAP */
+.map-panel {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--r);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.map-header {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.map-area { flex: 1; position: relative; overflow: hidden; background: var(--bg1); }
+.map-svg { width: 100%; height: 100%; }
+.map-roads { stroke: rgba(30,160,255,0.06); fill: none; stroke-width: 1; }
+.map-roads-2 { stroke: rgba(30,160,255,0.1); fill: none; stroke-width: 2; }
+.map-pin { position: absolute; transform: translate(-50%,-100%); cursor: pointer; transition: transform 0.2s; }
+.map-pin:hover { transform: translate(-50%,-100%) scale(1.15); z-index: 10; }
+.pin-body {
+  width: 38px; height: 38px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+}
+.pin-body span { transform: rotate(45deg); font-size: 16px; }
+.pin-hosp .pin-body { background: linear-gradient(135deg, #1ea0ff, #0077cc); }
+.pin-doc .pin-body { background: linear-gradient(135deg, #00e5b0, #00a07a); }
+.pin-pharm .pin-body { background: linear-gradient(135deg, #bf5fff, #8a2be2); }
+.pin-blood .pin-body { background: linear-gradient(135deg, #ff3860, #c0143c); }
+.pin-lbl { font-size: 10px; font-weight: 700; text-align: center; color: white; margin-top: 3px; text-shadow: 0 1px 4px rgba(0,0,0,0.9); white-space: nowrap; }
+.me-marker { position: absolute; transform: translate(-50%,-50%); }
+.me-core { width: 14px; height: 14px; border-radius: 50%; background: var(--c1); border: 3px solid white; box-shadow: 0 0 20px rgba(30,160,255,0.9); }
+.me-ring { position: absolute; inset: -12px; border-radius: 50%; border: 2px solid rgba(30,160,255,0.35); animation: meRing 2s ease-out infinite; }
+.me-ring2 { position: absolute; inset: -20px; border-radius: 50%; border: 1.5px solid rgba(30,160,255,0.15); animation: meRing 2s ease-out infinite 0.6s; }
+@keyframes meRing { 0%{opacity:1;transform:scale(0.4)} 100%{opacity:0;transform:scale(1.6)} }
+
+/* ═══════════════════════════════════
+   SOS PAGE
+═══════════════════════════════════ */
+.sos-page-wrap { max-width: 860px; margin: 0 auto; }
+.sos-hero { text-align: center; padding: 32px 0 40px; }
+.sos-ring-outer {
+  width: 210px; height: 210px; border-radius: 50%;
+  border: 1.5px solid rgba(255,56,96,0.25);
+  background: radial-gradient(circle, rgba(255,56,96,0.06), transparent 70%);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 36px; cursor: pointer;
+  animation: ringPulse 2.5s ease-in-out infinite;
+  position: relative;
+}
+.sos-ring-outer::before {
+  content: ''; position: absolute; inset: -18px; border-radius: 50%;
+  border: 1px solid rgba(255,56,96,0.12);
+  animation: ringPulse 2.5s ease-in-out infinite 0.5s;
+}
+@keyframes ringPulse {
+  0%,100%{box-shadow:0 0 0 0 rgba(255,56,96,0.2),0 0 50px rgba(255,56,96,0.06)}
+  50%{box-shadow:0 0 0 18px rgba(255,56,96,0),0 0 80px rgba(255,56,96,0.12)}
+}
+.sos-btn-inner {
+  width: 146px; height: 146px; border-radius: 50%;
+  background: linear-gradient(135deg, #ff3860 0%, #c0143c 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 0 60px rgba(255,56,96,0.4), inset 0 1px 0 rgba(255,255,255,0.15);
+  user-select: none;
+}
+.sos-label { font-family: 'Outfit', sans-serif; font-size: 30px; font-weight: 800; letter-spacing: 2px; }
+.sos-sub { font-size: 10px; font-weight: 500; letter-spacing: 1.5px; opacity: 0.8; }
+.emergency-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 28px; }
+.ec-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--r2);
+  padding: 16px; display: flex; align-items: center; gap: 12px;
+}
+.ec-ava { width: 42px; height: 42px; border-radius: 50%; background: var(--card2); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.ec-info { flex: 1; }
+.ec-info h4 { font-size: 13px; font-weight: 700; }
+.ec-info p { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.ec-btns { display: flex; gap: 5px; }
+.timeline { display: flex; flex-direction: column; position: relative; }
+.timeline::before { content: ''; position: absolute; left: 15px; top: 16px; bottom: 16px; width: 2px; background: linear-gradient(to bottom, var(--c1), transparent); }
+.tl-item { display: flex; gap: 14px; padding: 10px 0; }
+.tl-dot {
+  width: 32px; height: 32px; border-radius: 50%; background: var(--card2);
+  border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
+  font-size: 12px; flex-shrink: 0; z-index: 1;
+}
+.tl-dot.done { background: rgba(0,229,176,0.1); border-color: var(--c2); }
+.tl-dot.active { background: rgba(30,160,255,0.1); border-color: var(--c1); animation: liveBlink 1.5s infinite; }
+.tl-content h4 { font-size: 13px; font-weight: 600; }
+.tl-content p { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+/* ═══════════════════════════════════
+   LOCATION PAGE
+═══════════════════════════════════ */
+.loc-grid { display: grid; grid-template-columns: 1fr 340px; gap: 20px; }
+.live-map-panel {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); overflow: hidden; height: 480px; position: relative;
+}
+.loc-map-bg { width: 100%; height: 100%; background: var(--bg1); position: relative; }
+.loc-info-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 14px; }
+.loc-stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--r2); padding: 16px; text-align: center; }
+.loc-stat-val { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 800; color: var(--c1); }
+.loc-stat-lbl { font-size: 11px; color: var(--text2); margin-top: 3px; }
+.share-panel { display: flex; flex-direction: column; gap: 14px; }
+.link-box {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 11px 14px; display: flex; align-items: center; gap: 10px;
+}
+.link-txt { flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--c1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toggle-row { display: flex; align-items: center; gap: 12px; padding: 3px 0; }
+.toggle-row .name { font-size: 13px; font-weight: 500; flex: 1; }
+.toggle-row .role { font-size: 11px; color: var(--text3); }
+.tswitch { position: relative; width: 38px; height: 22px; flex-shrink: 0; }
+.tswitch input { display: none; }
+.ttrack {
+  position: absolute; inset: 0; border-radius: 11px; cursor: pointer;
+  background: var(--bg2); border: 1px solid var(--border); transition: all 0.2s;
+}
+.ttrack::after {
+  content: ''; position: absolute; left: 3px; top: 3px;
+  width: 14px; height: 14px; border-radius: 50%; background: var(--text3); transition: all 0.2s;
+}
+input:checked + .ttrack { background: rgba(30,160,255,0.2); border-color: var(--c1); }
+input:checked + .ttrack::after { left: 19px; background: var(--c1); }
+
+/* ═══════════════════════════════════
+   MODALS
+═══════════════════════════════════ */
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(10px); z-index: 300;
+  display: none; align-items: center; justify-content: center;
+}
+.overlay.open { display: flex; animation: pageIn 0.2s ease; }
+.modal {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 32px; max-width: 460px; width: 92%;
+  position: relative; box-shadow: var(--shadow);
+}
+.modal-x { position: absolute; top: 14px; right: 14px; background: none; border: none; color: var(--text2); font-size: 22px; cursor: pointer; line-height: 1; }
+.sos-modal-wrap { border-color: rgba(255,56,96,0.25); background: linear-gradient(135deg, rgba(255,56,96,0.05), var(--card)); }
+.cd-num { font-family: 'Outfit', sans-serif; font-size: 80px; font-weight: 800; color: var(--c3); text-align: center; line-height: 1; margin: 8px 0; }
+
+/* NOTIFICATION */
+.notif {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(10px);
+  background: var(--card2); border: 1px solid var(--border2);
+  color: var(--text); font-size: 13px; font-weight: 500;
+  padding: 14px 22px; border-radius: 12px; z-index: 500;
+  box-shadow: var(--shadow); max-width: 88%; text-align: center;
+  opacity: 0; transition: all 0.3s; pointer-events: none; white-space: nowrap;
+}
+.notif.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* RESP */
+@media(max-width:1000px){
+  .chat-wrap,.nearby-wrap,.loc-grid { grid-template-columns: 1fr; }
+  .chat-side { display: none; }
+  .feature-grid { grid-template-columns: 1fr 1fr; }
+  .stat-row { grid-template-columns: 1fr 1fr; }
+}
+@media(max-width:700px){
+  .sidebar { width: 56px; }
+  .main { margin-left: 56px; }
+  .page { padding: 20px 16px; }
+  .feature-grid,.stat-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<!-- ─── SIDEBAR ─── -->
+<nav class="sidebar">
+  <div class="sidebar-logo">🩺</div>
+  <button class="nav-item active" onclick="go('home')" data-page="home">
+    🏠<span class="nav-tooltip">Home</span>
+  </button>
+  <button class="nav-item" onclick="go('chat')" data-page="chat">
+    🤖<span class="nav-tooltip">AI Diagnosis</span>
+  </button>
+  <button class="nav-item" onclick="go('nearby')" data-page="nearby">
+    🗺️<span class="nav-tooltip">Nearby Services</span>
+  </button>
+  <button class="nav-item" onclick="go('location')" data-page="location">
+    📡<span class="nav-tooltip">Live Location</span>
+  </button>
+  <div class="nav-divider"></div>
+  <button class="nav-item" onclick="go('sos')" data-page="sos">
+    🚨<span class="nav-tooltip">SOS Emergency</span>
+  </button>
+  <button class="sos-nav" onclick="startSOS()" title="Emergency SOS">🆘</button>
+</nav>
+
+<!-- ─── MAIN ─── -->
+<div class="main">
+
+<!-- ══════ HOME ══════ -->
+<div id="page-home" class="page active">
+  <div class="home-hero">
+    <div class="hero-tag"><span class="live-dot"></span> AI-Powered · Real-Time · Always On</div>
+    <div class="hero-title">Your Intelligent<br><span class="hl">Health Guardian</span></div>
+    <p class="hero-desc">Advanced AI symptom analysis, GPS-based nearby care, blood availability, emergency SOS with auto-call, and live location sharing — all unified.</p>
+    <div class="hero-btns">
+      <button class="btn btn-primary" onclick="go('chat')">🤖 AI Diagnosis</button>
+      <button class="btn btn-ghost" onclick="go('nearby')">🗺️ Find Nearby Care</button>
+      <button class="btn btn-danger" onclick="startSOS()">🆘 Emergency SOS</button>
+    </div>
+  </div>
+
+  <div class="section-label">Core Features</div>
+  <div class="feature-grid">
+    <div class="feat-card" onclick="go('chat')">
+      <div class="feat-icon">🧠</div>
+      <h3>AI Medical Diagnosis</h3>
+      <p>Describe symptoms via text or voice. Get instant disease analysis, severity rating, and medicine recommendations powered by AI.</p>
+      <div style="margin-top:12px"><span class="badge badge-blue">AI Powered</span></div>
+    </div>
+    <div class="feat-card" onclick="go('nearby')">
+      <div class="feat-icon">🏥</div>
+      <h3>Hospitals & Doctors</h3>
+      <p>GPS-based search finds nearby hospitals, clinics, and doctors with real-time availability, ratings, and directions.</p>
+      <div style="margin-top:12px"><span class="badge badge-green">GPS Live</span></div>
+    </div>
+    <div class="feat-card" onclick="go('nearby')">
+      <div class="feat-icon">💊</div>
+      <h3>Nearby Pharmacies</h3>
+      <p>Locate open pharmacies near you with medicine availability, 24/7 status, and contact information.</p>
+      <div style="margin-top:12px"><span class="badge badge-purple">GPS Live</span></div>
+    </div>
+    <div class="feat-card" onclick="go('nearby')">
+      <div class="feat-icon">🩸</div>
+      <h3>Blood Bank Tracker</h3>
+      <p>Live blood group availability — A+, A−, B+, O+, AB+ and more. Critical emergency supply info at your fingertips.</p>
+      <div style="margin-top:12px"><span class="badge badge-red">Live Inventory</span></div>
+    </div>
+    <div class="feat-card" onclick="startSOS()">
+      <div class="feat-icon">🆘</div>
+      <h3>SOS Auto-Call</h3>
+      <p>One press — auto-calls relatives from your emergency contact list with GPS location and medical profile shared instantly.</p>
+      <div style="margin-top:12px"><span class="badge badge-red">Emergency</span></div>
+    </div>
+    <div class="feat-card" onclick="go('location')">
+      <div class="feat-icon">📡</div>
+      <h3>Live Location Sharing</h3>
+      <p>Real-time GPS tracking shared with trusted contacts. Auto-activates during SOS. Shareable link generation.</p>
+      <div style="margin-top:12px"><span class="badge badge-green">Real-Time</span></div>
+    </div>
+  </div>
+
+  <div class="section-label">Platform Stats</div>
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-num">500+</div><div class="stat-label">Diseases Recognized</div></div>
+    <div class="stat-card"><div class="stat-num">2,400+</div><div class="stat-label">Nearby Services Listed</div></div>
+    <div class="stat-card"><div class="stat-num">&lt;3s</div><div class="stat-label">SOS Response Time</div></div>
+    <div class="stat-card"><div class="stat-num">24/7</div><div class="stat-label">Always Available</div></div>
+  </div>
+</div>
+
+<!-- ══════ AI CHATBOT ══════ -->
+<div id="page-chat" class="page">
+  <div class="page-title">🤖 AI Medical Diagnosis</div>
+  <div class="page-sub">Describe your symptoms — get instant AI analysis, disease prediction & medicine guide</div>
+  <div class="chat-wrap">
+    <div class="chat-panel">
+      <div class="chat-top">
+        <div class="bot-avatar">🩺</div>
+        <div>
+          <div class="bot-name">Dr. MediCore AI</div>
+          <div class="bot-status"><span class="live-dot"></span> Online · Analyzing symptoms</div>
+        </div>
+        <div class="chat-actions">
+          <button class="icon-btn" id="mic-btn" onclick="toggleVoice()" title="Voice Input">🎙️</button>
+          <button class="icon-btn" onclick="clearChat()" title="Clear chat">🗑️</button>
+          <button class="icon-btn" onclick="go('nearby')" title="Find nearby hospital">🏥</button>
+        </div>
+      </div>
+
+      <div class="messages-area" id="msgs"></div>
+
+      <div class="quick-symptoms" id="qsyms">
+        <span style="font-size:11px;color:var(--text3);align-self:center;font-weight:600;">QUICK:</span>
+        <span class="qchip" onclick="qsend('I have fever, body ache and chills')">🌡️ Fever</span>
+        <span class="qchip" onclick="qsend('I have severe chest pain and shortness of breath')">💔 Chest Pain</span>
+        <span class="qchip" onclick="qsend('I have headache and dizziness')">🤯 Headache</span>
+        <span class="qchip" onclick="qsend('I have stomach ache, nausea and vomiting')">🤢 Stomach</span>
+        <span class="qchip" onclick="qsend('I have cold, cough and sore throat')">😷 Cold</span>
+        <span class="qchip" onclick="qsend('I have joint pain and swelling')">🦴 Joint Pain</span>
+        <span class="qchip" onclick="qsend('I have rash and itching on skin')">🔴 Skin Rash</span>
+      </div>
+
+      <div class="chat-bottom">
+        <button class="voice-mic" id="mic-fab" onclick="toggleVoice()">🎙️</button>
+        <div class="chat-input-wrap">
+          <textarea class="chat-textarea" id="chat-in" placeholder="Describe your symptoms in detail… (e.g. I have fever since 2 days with headache)" rows="1"
+            onkeydown="chatKey(event)" oninput="autoH(this)"></textarea>
+        </div>
+        <button class="send-btn" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+
+    <!-- SIDE PANEL -->
+    <div class="chat-side">
+      <div class="card">
+        <div class="section-label">Body Map</div>
+        <p style="font-size:11px;color:var(--text2);margin-bottom:10px">Tap affected areas to pre-fill</p>
+        <div class="body-grid">
+          <div class="bp" onclick="tapBP(this,'Head')">🫥<br>Head</div>
+          <div class="bp" onclick="tapBP(this,'Eyes')">👁️<br>Eyes</div>
+          <div class="bp" onclick="tapBP(this,'Nose')">👃<br>Nose</div>
+          <div class="bp" onclick="tapBP(this,'Throat')">😮<br>Throat</div>
+          <div class="bp" onclick="tapBP(this,'Chest')">❤️<br>Chest</div>
+          <div class="bp" onclick="tapBP(this,'Stomach')">🫃<br>Stomach</div>
+          <div class="bp" onclick="tapBP(this,'Back')">🦴<br>Back</div>
+          <div class="bp" onclick="tapBP(this,'Arms')">💪<br>Arms</div>
+          <div class="bp" onclick="tapBP(this,'Legs')">🦵<br>Legs</div>
+          <div class="bp" onclick="tapBP(this,'Skin')">🔴<br>Skin</div>
+          <div class="bp" onclick="tapBP(this,'Joints')">🔩<br>Joints</div>
+          <div class="bp" onclick="tapBP(this,'Whole')">🫀<br>Whole</div>
+        </div>
+      </div>
+
+      <div class="card" id="sev-card">
+        <div class="section-label">Severity Analysis</div>
+        <div id="sev-content" style="font-size:12px;color:var(--text2)">Enter symptoms to see severity score</div>
+      </div>
+
+      <div class="card">
+        <div class="section-label">⚠️ Disclaimer</div>
+        <p style="font-size:11px;color:var(--text2);line-height:1.6">This AI analysis is for informational purposes only. It does <strong style="color:var(--c4)">not replace</strong> professional medical diagnosis. Always consult a qualified doctor for treatment.</p>
+        <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:12px;" onclick="go('nearby')">Find Real Doctor →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ NEARBY ══════ -->
+<div id="page-nearby" class="page">
+  <div class="page-title">🗺️ Nearby Medical Services</div>
+  <div class="page-sub">GPS-powered — hospitals, doctors, pharmacies & blood banks around you</div>
+  <div class="nearby-wrap">
+    <!-- SIDEBAR -->
+    <div class="nearby-side">
+      <div class="card card-sm" id="gps-box">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span style="font-size:18px">📍</span>
+          <span style="font-size:13px;font-weight:600">Your Location</span>
+          <span class="live-dot" style="margin-left:auto"></span>
+        </div>
+        <div id="gps-txt" style="font-size:12px;color:var(--text2)">Fetching GPS coordinates…</div>
+        <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:10px" onclick="getGPS()">🔄 Refresh</button>
+      </div>
+
+      <div class="filter-tabs">
+        <button class="ftab on" onclick="setFilter(this,'all')">All</button>
+        <button class="ftab" onclick="setFilter(this,'hospital')">🏥 Hospitals</button>
+        <button class="ftab" onclick="setFilter(this,'doctor')">👨‍⚕️ Doctors</button>
+        <button class="ftab" onclick="setFilter(this,'pharmacy')">💊 Pharmacy</button>
+        <button class="ftab" onclick="setFilter(this,'blood')">🩸 Blood</button>
+      </div>
+
+      <!-- HOSPITALS -->
+      <div id="list-hospital">
+        <div class="section-label">Hospitals</div>
+        <div class="place-item" onclick="pinFocus('h1','City General Hospital','Emergency + ICU · 24/7 Open','0.8 km')">
+          <div class="place-head"><span class="place-name">City General Hospital</span><span class="place-dist">0.8 km</span></div>
+          <div class="place-sub">24/7 Emergency · ICU · Trauma Centre</div>
+          <div class="place-meta"><span class="badge badge-green" style="font-size:10px">Open 24/7</span><span style="font-size:10px;color:var(--c4)">⭐ 4.6</span></div>
+        </div>
+        <div class="place-item" onclick="pinFocus('h2','Apollo Medical Centre','Multi-specialty · Emergency','1.4 km')">
+          <div class="place-head"><span class="place-name">Apollo Medical Centre</span><span class="place-dist">1.4 km</span></div>
+          <div class="place-sub">Multi-specialty · Cardiology · Orthopaedic</div>
+          <div class="place-meta"><span class="badge badge-green" style="font-size:10px">Open</span><span style="font-size:10px;color:var(--c4)">⭐ 4.8</span></div>
+        </div>
+        <div class="place-item">
+          <div class="place-head"><span class="place-name">SSKM Hospital</span><span class="place-dist">2.1 km</span></div>
+          <div class="place-sub">Government · General · Emergency</div>
+          <div class="place-meta"><span class="badge badge-green" style="font-size:10px">Open 24/7</span><span style="font-size:10px;color:var(--c4)">⭐ 4.2</span></div>
+        </div>
+      </div>
+
+      <!-- DOCTORS -->
+      <div id="list-doctor">
+        <div class="section-label">Doctors</div>
+        <div class="place-item">
+          <div class="place-head"><span class="place-name">Dr. Priya Sharma</span><span class="place-dist">0.3 km</span></div>
+          <div class="place-sub">General Physician · MBBS, MD</div>
+          <div class="place-meta"><span class="badge badge-green" style="font-size:10px">✓ Available</span></div>
+        </div>
+        <div class="place-item">
+          <div class="place-head"><span class="place-name">Dr. Rahul Gupta</span><span class="place-dist">0.9 km</span></div>
+          <div class="place-sub">Cardiologist · DM Cardiology</div>
+          <div class="place-meta"><span class="badge badge-yellow" style="font-size:10px">Appt: 4 PM</span></div>
+        </div>
+        <div class="place-item">
+          <div class="place-head"><span class="place-name">Dr. Anjali Sen</span><span class="place-dist">1.2 km</span></div>
+          <div class="place-sub">Paediatrician · MD Paediatrics</div>
+          <div class="place-meta"><span class="badge badge-green" style="font-size:10px">✓ Available</span></div>
+        </div>
+      </div>
+
+      <!-- PHARMACIES -->
+      <div id="list-pharmacy">
+        <div class="section-label">Pharmacies</div>
+        <div class="place-item">
+          <div class="place-head"><span class="place-name">MedPlus Pharmacy</span><span class="place-dist">0.2 km</span></div>
+          <div class="place-sub">All generics · Prescriptions</div>
+          <div class="place-meta"><span class="badge badge-green" style="font-size:10px">Open 24/7</span><span class="badge badge-blue" style="font-size:10px">Home Delivery</span></div>
+        </div>
+        <div class="place-item">
+          <div class="place-head"><span class="place-name">Apollo Pharmacy</span><span class="place-dist">0.7 km</span></div>
+          <div class="place-sub">Branded + Generic · OTC drugs</div>
+          <div class="place-meta"><span class="badge badge-green" style="font-size:10px">Open till 10 PM</span></div>
+        </div>
+        <div class="place-item">
+          <div class="place-head"><span class="place-name">Jan Aushadhi Kendra</span><span class="place-dist">1.0 km</span></div>
+          <div class="place-sub">Government · Low-cost generic</div>
+          <div class="place-meta"><span class="badge badge-yellow" style="font-size:10px">Open till 8 PM</span></div>
+        </div>
+      </div>
+
+      <!-- BLOOD BANKS -->
+      <div id="list-blood">
+        <div class="section-label">Blood Banks</div>
+        <div class="place-item">
+          <div class="place-head"><span class="place-name">Red Cross Blood Bank</span><span class="place-dist">1.1 km</span></div>
+          <div class="place-sub">24/7 Emergency Supply</div>
+          <div class="blood-avail-grid">
+            <span class="bg-chip bg-avail">A+</span><span class="bg-chip bg-avail">A−</span>
+            <span class="bg-chip bg-avail">B+</span><span class="bg-chip bg-low">B−</span>
+            <span class="bg-chip bg-avail">O+</span><span class="bg-chip bg-avail">O−</span>
+            <span class="bg-chip bg-low">AB+</span><span class="bg-chip bg-none">AB−</span>
+          </div>
+        </div>
+        <div class="place-item">
+          <div class="place-head"><span class="place-name">City Blood Centre</span><span class="place-dist">2.3 km</span></div>
+          <div class="place-sub">Mon–Sat 8 AM – 8 PM</div>
+          <div class="blood-avail-grid">
+            <span class="bg-chip bg-avail">A+</span><span class="bg-chip bg-none">A−</span>
+            <span class="bg-chip bg-none">B+</span><span class="bg-chip bg-none">B−</span>
+            <span class="bg-chip bg-avail">O+</span><span class="bg-chip bg-low">O−</span>
+            <span class="bg-chip bg-none">AB+</span><span class="bg-chip bg-none">AB−</span>
+          </div>
+        </div>
+        <div class="place-item">
+          <div class="place-head"><span class="place-name">SSKM Blood Bank</span><span class="place-dist">2.1 km</span></div>
+          <div class="place-sub">24/7 · Government · Free</div>
+          <div class="blood-avail-grid">
+            <span class="bg-chip bg-avail">A+</span><span class="bg-chip bg-low">A−</span>
+            <span class="bg-chip bg-avail">B+</span><span class="bg-chip bg-avail">B−</span>
+            <span class="bg-chip bg-avail">O+</span><span class="bg-chip bg-low">O−</span>
+            <span class="bg-chip bg-avail">AB+</span><span class="bg-chip bg-low">AB−</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAP PANEL -->
+    <div class="map-panel">
+      <div class="map-header">
+        <span style="font-size:13px;font-weight:600">Interactive Map</span>
+        <span class="badge badge-green"><span class="live-dot"></span> GPS Active</span>
+      </div>
+      <div class="map-area" id="map-area">
+        <!-- SVG road grid -->
+        <svg class="map-svg" style="position:absolute;inset:0" viewBox="0 0 800 550" preserveAspectRatio="xMidYMid meet">
+          <!-- Grid roads -->
+          <line x1="0" y1="180" x2="800" y2="180" class="map-roads-2"/>
+          <line x1="0" y1="350" x2="800" y2="350" class="map-roads-2"/>
+          <line x1="200" y1="0" x2="200" y2="550" class="map-roads-2"/>
+          <line x1="500" y1="0" x2="500" y2="550" class="map-roads-2"/>
+          <line x1="0" y1="90" x2="800" y2="90" class="map-roads"/>
+          <line x1="0" y1="270" x2="800" y2="270" class="map-roads"/>
+          <line x1="0" y1="450" x2="800" y2="450" class="map-roads"/>
+          <line x1="100" y1="0" x2="100" y2="550" class="map-roads"/>
+          <line x1="350" y1="0" x2="350" y2="550" class="map-roads"/>
+          <line x1="650" y1="0" x2="650" y2="550" class="map-roads"/>
+          <!-- Diagonal road -->
+          <line x1="0" y1="550" x2="800" y2="0" class="map-roads"/>
+          <!-- Area blocks -->
+          <rect x="110" y="100" width="80" height="70" fill="rgba(30,160,255,0.02)" rx="4"/>
+          <rect x="210" y="200" width="130" height="90" fill="rgba(0,229,176,0.02)" rx="4"/>
+          <rect x="510" y="100" width="130" height="70" fill="rgba(30,160,255,0.02)" rx="4"/>
+        </svg>
+
+        <!-- ME marker -->
+        <div class="me-marker" style="left:50%;top:50%">
+          <div class="me-ring2"></div>
+          <div class="me-ring"></div>
+          <div class="me-core"></div>
+        </div>
+
+        <!-- Hospital pins -->
+        <div class="map-pin pin-hosp" id="mpin-h1" style="left:34%;top:33%" onclick="pinFocus('h1','City General Hospital','Emergency + ICU · 24/7 Open','0.8 km')">
+          <div class="pin-body"><span>🏥</span></div>
+          <div class="pin-lbl">City General</div>
+        </div>
+        <div class="map-pin pin-hosp" id="mpin-h2" style="left:68%;top:44%" onclick="pinFocus('h2','Apollo Medical','Multi-specialty','1.4 km')">
+          <div class="pin-body"><span>🏥</span></div>
+          <div class="pin-lbl">Apollo</div>
+        </div>
+
+        <!-- Doctor pins -->
+        <div class="map-pin pin-doc" style="left:55%;top:60%">
+          <div class="pin-body"><span>👨‍⚕️</span></div>
+          <div class="pin-lbl">Dr. Sharma</div>
+        </div>
+        <div class="map-pin pin-doc" style="left:42%;top:68%">
+          <div class="pin-body"><span>👨‍⚕️</span></div>
+          <div class="pin-lbl">Dr. Gupta</div>
+        </div>
+
+        <!-- Pharmacy pins -->
+        <div class="map-pin pin-pharm" style="left:53%;top:47%">
+          <div class="pin-body"><span>💊</span></div>
+          <div class="pin-lbl">MedPlus</div>
+        </div>
+        <div class="map-pin pin-pharm" style="left:61%;top:32%">
+          <div class="pin-body"><span>💊</span></div>
+          <div class="pin-lbl">Apollo Rx</div>
+        </div>
+
+        <!-- Blood bank pins -->
+        <div class="map-pin pin-blood" style="left:29%;top:56%" onclick="pinFocus('b1','Red Cross Blood Bank','A+ B+ O+ O− available','1.1 km')">
+          <div class="pin-body"><span>🩸</span></div>
+          <div class="pin-lbl">Red Cross BB</div>
+        </div>
+        <div class="map-pin pin-blood" style="left:72%;top:26%">
+          <div class="pin-body"><span>🩸</span></div>
+          <div class="pin-lbl">City Blood</div>
+        </div>
+
+        <!-- Map legend -->
+        <div style="position:absolute;bottom:14px;right:14px;background:rgba(6,14,26,0.88);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:11px;display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;align-items:center;gap:7px"><div style="width:12px;height:12px;border-radius:50%;background:var(--c1)"></div>Hospital</div>
+          <div style="display:flex;align-items:center;gap:7px"><div style="width:12px;height:12px;border-radius:50%;background:var(--c2)"></div>Doctor</div>
+          <div style="display:flex;align-items:center;gap:7px"><div style="width:12px;height:12px;border-radius:50%;background:var(--c5)"></div>Pharmacy</div>
+          <div style="display:flex;align-items:center;gap:7px"><div style="width:12px;height:12px;border-radius:50%;background:var(--c3)"></div>Blood Bank</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ LIVE LOCATION ══════ -->
+<div id="page-location" class="page">
+  <div class="page-title">📡 Live Location Sharing</div>
+  <div class="page-sub">Share your real-time GPS with trusted contacts — auto-activates on SOS</div>
+  <div class="loc-grid">
+    <div>
+      <div class="live-map-panel">
+        <div class="loc-map-bg">
+          <svg width="100%" height="100%" style="position:absolute;inset:0">
+            <defs>
+              <pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M40 0L0 0 0 40" fill="none" stroke="rgba(30,160,255,0.05)" stroke-width="1"/>
+              </pattern>
+              <radialGradient id="glw" cx="65%" cy="45%">
+                <stop offset="0%" stop-color="rgba(30,160,255,0.08)"/>
+                <stop offset="100%" stop-color="transparent"/>
+              </radialGradient>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#g)"/>
+            <rect width="100%" height="100%" fill="url(#glw)"/>
+            <!-- Route path -->
+            <polyline points="80,380 140,320 200,280 260,255 310,240 340,232"
+              fill="none" stroke="var(--c1)" stroke-width="2.5" stroke-dasharray="10,5" stroke-linecap="round"
+              style="animation:dashAnim 1.5s linear infinite"/>
+            <!-- Destination -->
+            <circle cx="340" cy="232" r="7" fill="var(--c1)"/>
+            <circle cx="340" cy="232" r="20" fill="none" stroke="var(--c1)" stroke-width="1.5" opacity="0.4">
+              <animate attributeName="r" values="10;40;10" dur="2.5s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0.6;0;0.6" dur="2.5s" repeatCount="indefinite"/>
+            </circle>
+            <text x="352" y="228" fill="var(--text)" font-size="11" font-family="Outfit" font-weight="600">You</text>
+            <!-- Start -->
+            <circle cx="80" cy="380" r="5" fill="var(--c2)"/>
+            <text x="90" y="384" fill="var(--text2)" font-size="10" font-family="Outfit">Origin</text>
+            <!-- Road lines -->
+            <line x1="0" y1="200" x2="800" y2="200" stroke="rgba(30,160,255,0.06)" stroke-width="1"/>
+            <line x1="0" y1="320" x2="800" y2="320" stroke="rgba(30,160,255,0.06)" stroke-width="1"/>
+            <line x1="200" y1="0" x2="200" y2="600" stroke="rgba(30,160,255,0.06)" stroke-width="1"/>
+            <line x1="400" y1="0" x2="400" y2="600" stroke="rgba(30,160,255,0.06)" stroke-width="1"/>
+          </svg>
+          <!-- Speed overlay -->
+          <div style="position:absolute;bottom:14px;left:14px;background:rgba(6,14,26,0.88);backdrop-filter:blur(12px);border:1px solid var(--border2);border-radius:12px;padding:12px 18px">
+            <div style="font-size:10px;color:var(--text2);margin-bottom:2px">Current Speed</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:28px;font-weight:800;color:var(--c1)" id="spd">32 <span style="font-size:13px;font-weight:400;color:var(--text2)">km/h</span></div>
+          </div>
+          <!-- Live badge -->
+          <div style="position:absolute;top:14px;right:14px;background:rgba(0,229,176,0.12);border:1px solid rgba(0,229,176,0.25);color:var(--c2);font-size:12px;font-weight:700;padding:6px 13px;border-radius:8px;display:flex;align-items:center;gap:6px"><span class="live-dot"></span>LIVE TRACKING</div>
+        </div>
+      </div>
+      <div class="loc-info-row">
+        <div class="loc-stat"><div class="loc-stat-val" id="lat-d">22.5726°N</div><div class="loc-stat-lbl">Latitude</div></div>
+        <div class="loc-stat"><div class="loc-stat-val" id="lon-d">88.3639°E</div><div class="loc-stat-lbl">Longitude</div></div>
+        <div class="loc-stat"><div class="loc-stat-val" style="font-size:15px;color:var(--c2)">Kolkata, WB</div><div class="loc-stat-lbl">Location</div></div>
+      </div>
+    </div>
+    <div class="share-panel">
+      <div class="card">
+        <div class="section-label">Share Live Link</div>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:12px">Anyone with this link sees your real-time location</p>
+        <div class="link-box">
+          <span class="link-txt">mediai.live/track/u9f2ab3c</span>
+          <button class="btn btn-ghost btn-sm" onclick="copyLink()">📋</button>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="toggleShare()">📡 Start Sharing</button>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Share with Contacts</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="toggle-row">
+            <div style="font-size:18px">👩</div>
+            <div><div class="name">Mom</div><div class="role">Primary Contact</div></div>
+            <label class="tswitch"><input type="checkbox" checked onchange="ctoggle(this,'Mom')"><div class="ttrack"></div></label>
+          </div>
+          <div class="toggle-row">
+            <div style="font-size:18px">👨</div>
+            <div><div class="name">Dad</div><div class="role">Primary Contact</div></div>
+            <label class="tswitch"><input type="checkbox" onchange="ctoggle(this,'Dad')"><div class="ttrack"></div></label>
+          </div>
+          <div class="toggle-row">
+            <div style="font-size:18px">👫</div>
+            <div><div class="name">Best Friend</div><div class="role">Emergency</div></div>
+            <label class="tswitch"><input type="checkbox" onchange="ctoggle(this,'Best Friend')"><div class="ttrack"></div></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:rgba(255,56,96,0.2);background:rgba(255,56,96,0.03)">
+        <div class="section-label" style="color:var(--c3)">🆘 SOS Auto-Share</div>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:12px">Location auto-shares with all contacts when SOS is triggered</p>
+        <div class="toggle-row">
+          <span style="font-size:13px;font-weight:500">Auto-share on SOS</span>
+          <label class="tswitch" style="margin-left:auto"><input type="checkbox" checked><div class="ttrack"></div></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ SOS PAGE ══════ -->
+<div id="page-sos" class="page">
+  <div class="sos-page-wrap">
+    <div class="sos-hero">
+      <div class="page-title">🚨 Emergency SOS</div>
+      <p class="page-sub">Press the button — your contacts are auto-called with your live GPS location</p>
+      <div class="sos-ring-outer" onclick="startSOS()">
+        <div class="sos-btn-inner">
+          <div class="sos-label">SOS</div>
+          <div class="sos-sub">PRESS NOW</div>
+        </div>
+      </div>
+      <div style="background:rgba(255,56,96,0.06);border:1px solid rgba(255,56,96,0.15);border-radius:12px;padding:14px 20px;display:inline-flex;align-items:center;gap:10px;font-size:13px;color:var(--c4)">
+        ⚠️ In a life-threatening emergency, call <strong style="color:var(--c3)">112</strong> immediately. This app supplements emergency response.
+      </div>
+    </div>
+
+    <div class="section-label">Emergency Contacts (Auto-Called on SOS)</div>
+    <div class="emergency-grid" id="ec-grid">
+      <div class="ec-card">
+        <div class="ec-ava">👩</div>
+        <div class="ec-info"><h4>Mom</h4><p>+91 98765 43210 · Primary</p></div>
+        <div class="ec-btns"><button class="icon-btn" onclick="notif('📞 Calling Mom…','var(--c2)')">📞</button><button class="icon-btn">✏️</button></div>
+      </div>
+      <div class="ec-card">
+        <div class="ec-ava">👨</div>
+        <div class="ec-info"><h4>Dad</h4><p>+91 98765 12345 · Primary</p></div>
+        <div class="ec-btns"><button class="icon-btn" onclick="notif('📞 Calling Dad…','var(--c2)')">📞</button><button class="icon-btn">✏️</button></div>
+      </div>
+      <div class="ec-card">
+        <div class="ec-ava">👫</div>
+        <div class="ec-info"><h4>Best Friend</h4><p>+91 99887 65432 · Emergency</p></div>
+        <div class="ec-btns"><button class="icon-btn" onclick="notif('📞 Calling Best Friend…','var(--c2)')">📞</button><button class="icon-btn">✏️</button></div>
+      </div>
+      <div class="ec-card" style="border-style:dashed;cursor:pointer;flex-direction:column;justify-content:center;text-align:center;gap:6px" onclick="addContact()">
+        <div style="font-size:22px">➕</div>
+        <div style="font-size:12px;color:var(--text2)">Add Contact</div>
+      </div>
+    </div>
+
+    <div class="section-label" style="margin-top:28px">SOS Activation Sequence</div>
+    <div class="timeline" id="sos-timeline">
+      <div class="tl-item"><div class="tl-dot">1</div><div class="tl-content"><h4>SOS Triggered</h4><p>User presses button or voice command "SOS" detected</p></div></div>
+      <div class="tl-item"><div class="tl-dot">2</div><div class="tl-content"><h4>GPS Location Locked</h4><p>Precise coordinates captured — shared via SMS to all contacts</p></div></div>
+      <div class="tl-item"><div class="tl-dot">3</div><div class="tl-content"><h4>Contacts Auto-Called</h4><p>All emergency contacts called sequentially from your list</p></div></div>
+      <div class="tl-item"><div class="tl-dot">4</div><div class="tl-content"><h4>Nearest Hospital Alerted</h4><p>Closest 3 hospitals notified with location + medical profile</p></div></div>
+      <div class="tl-item"><div class="tl-dot">5</div><div class="tl-content"><h4>Continuous Location Updates</h4><p>Live GPS updates every 30 seconds until SOS is cancelled</p></div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .main -->
+
+<!-- ─── SOS MODAL ─── -->
+<div class="overlay" id="sos-overlay">
+  <div class="modal sos-modal-wrap">
+    <div style="text-align:center">
+      <div style="font-size:40px;margin-bottom:8px">🚨</div>
+      <h2 style="font-family:'Outfit';font-size:22px;font-weight:800;color:var(--c3);margin-bottom:6px">SOS ACTIVATED</h2>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:4px">Alerting your emergency contacts in:</p>
+      <div class="cd-num" id="cd">5</div>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:20px">📍 Location being shared · 📞 Auto-calling relatives</p>
+      <button class="btn" style="background:transparent;border:1px solid rgba(255,56,96,0.4);color:var(--c3);width:100%;padding:12px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer" onclick="cancelSOS()">✕ Cancel SOS</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── PLACE MODAL ─── -->
+<div class="overlay" id="place-overlay">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal('place-overlay')">×</button>
+    <div id="place-content"></div>
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button class="btn btn-primary" style="flex:1" onclick="notif('🗺️ Opening Maps for directions…','var(--c1)');closeModal('place-overlay')">🗺️ Directions</button>
+      <button class="btn btn-ghost" style="flex:1" onclick="notif('📞 Initiating call…','var(--c2)');closeModal('place-overlay')">📞 Call</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif-bar"></div>
+
+<style>
+@keyframes dashAnim { to { stroke-dashoffset: -30; } }
+</style>
+
+<script>
+// ═══════ NAVIGATION ═══════
+function go(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll(`[data-page="${page}"]`).forEach(n => n.classList.add('active'));
+  if (page === 'nearby' || page === 'location') getGPS();
+  if (page === 'location') startLocLoop();
+}
+
+// ═══════ GPS ═══════
+function getGPS() {
+  const el = document.getElementById('gps-txt');
+  if (!el) return;
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(p => {
+      const lat = p.coords.latitude.toFixed(5);
+      const lng = p.coords.longitude.toFixed(5);
+      el.innerHTML = `<strong style="color:var(--c2)">✓ GPS Found</strong><br><span style="font-family:'JetBrains Mono',monospace;font-size:11px">${lat}°N, ${lng}°E</span>`;
+      document.getElementById('lat-d').textContent = lat + '°N';
+      document.getElementById('lon-d').textContent = lng + '°E';
+    }, () => {
+      el.innerHTML = `<span style="color:var(--c4)">⚠️ Permission denied — showing Kolkata (demo)</span>`;
+    });
+  }
+}
+
+function startLocLoop() {
+  setInterval(() => {
+    const s = document.getElementById('spd');
+    if (s) s.innerHTML = Math.floor(18 + Math.random()*38) + ' <span style="font-size:13px;font-weight:400;color:var(--text2)">km/h</span>';
+  }, 2800);
+}
+
+// ═══════ CHATBOT ═══════
+const DB = {
+  fever: { d:'Viral Fever / Influenza', s:65, c:'#ffad2e', m:['Paracetamol 650mg (every 6h)','Ibuprofen 400mg','Cetirizine 10mg','Electrolyte sachets'], a:'Rest, hydrate well. If fever >103°F for 3+ days, see a doctor. Cool compress on forehead helps.' },
+  headache: { d:'Tension Headache / Migraine', s:42, c:'#1ea0ff', m:['Aspirin 650mg','Ibuprofen 400mg','Sumatriptan 50mg (if migraine)'], a:'Rest in quiet dark room. Avoid bright screens. Persistent or thunderclap headaches need ER.' },
+  chest: { d:'⚠️ Possible Cardiac / Pulmonary Issue', s:92, c:'#ff3860', m:['Aspirin 325mg (chew if cardiac suspected)','SEEK EMERGENCY CARE NOW'], a:'URGENT: Chest pain + shortness of breath = medical emergency. Call 112 immediately. Do not ignore.' },
+  stomach: { d:'Gastritis / Acute Gastroenteritis', s:50, c:'#00e5b0', m:['Omeprazole 20mg','Domperidone 10mg','ORS solution','Zinc 20mg'], a:'Light BRAT diet. Stay hydrated. If blood in vomit/stool or pain >6hrs, see doctor urgently.' },
+  cold: { d:'Common Cold / Upper Respiratory Infection', s:28, c:'#1ea0ff', m:['Cetirizine 10mg','Ambroxol 30mg','Vitamin C 1000mg','Steam inhalation'], a:'Usually self-limiting in 5–7 days. Warm fluids, rest, steam. Antibiotics not needed for viral cold.' },
+  back: { d:'Muscular Strain / Lumbar Spondylosis', s:52, c:'#ffad2e', m:['Diclofenac Sodium 50mg','Cyclobenzaprine (muscle relaxant)','Volini gel (topical)'], a:'Alternate hot/cold compress. Gentle stretches. Avoid heavy lifting. Orthopaedic if >2 weeks.' },
+  joint: { d:'Arthritis / Gout / Inflammatory Joint Disease', s:58, c:'#bf5fff', m:['Naproxen 500mg','Colchicine (if gout)','Glucosamine supplements'], a:'Rest affected joint. Avoid high-purine foods (gout). Rheumatologist if multiple joints involved.' },
+  skin: { d:'Allergic Dermatitis / Eczema / Urticaria', s:38, c:'#00e5b0', m:['Cetirizine 10mg','Hydrocortisone cream 1%','Calamine lotion','Moisturiser'], a:'Avoid known allergens and scratching. Dermatologist for persistent or spreading rashes. Do not share towels.' },
+  dizziness: { d:'Vertigo / Inner Ear Disorder / Hypotension', s:55, c:'#1ea0ff', m:['Betahistine 16mg','Prochlorperazine 5mg'], a:'Sit or lie down immediately. Avoid sudden position changes. ENT or neurologist if episodes recur.' },
+};
+
+function detect(t) {
+  const l = t.toLowerCase();
+  if (/chest|heart|cardiac|breathe/.test(l)) return DB.chest;
+  if (/fever|temperature|chills|sweating/.test(l)) return DB.fever;
+  if (/headache|migraine|head pain/.test(l)) return DB.headache;
+  if (/stomach|nausea|vomit|abdomen|diarrhea/.test(l)) return DB.stomach;
+  if (/cold|cough|sneeze|throat|runny/.test(l)) return DB.cold;
+  if (/back|spine|lumbar/.test(l)) return DB.back;
+  if (/joint|knee|ankle|wrist|gout/.test(l)) return DB.joint;
+  if (/rash|itch|skin|hive/.test(l)) return DB.skin;
+  if (/dizzy|vertigo|spinning|lightheaded/.test(l)) return DB.dizziness;
+  return null;
+}
+
+function addMsg(text, who) {
+  const a = document.getElementById('msgs');
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  d.innerHTML = `<div class="msg-name">${who==='bot'?'Dr. MediCore AI':'You'}</div><div class="bubble">${text}</div>`;
+  a.appendChild(d); a.scrollTop = a.scrollHeight;
+}
+
+function addDiag(r) {
+  const a = document.getElementById('msgs');
+  const meds = r.m.map(m=>`<span class="med-chip">${m}</span>`).join('');
+  const sc = r.s > 70 ? 'var(--c3)' : r.s > 50 ? 'var(--c4)' : 'var(--c2)';
+  const sl = r.s > 70 ? '🔴 High Risk' : r.s > 50 ? '🟡 Moderate' : '🟢 Low Risk';
+  const d = document.createElement('div');
+  d.className = 'msg bot';
+  d.innerHTML = `<div class="msg-name">Dr. MediCore AI</div>
+  <div class="bubble">Based on your symptoms, here's my analysis:
+    <div class="diag-card">
+      <div class="diag-header"><span style="font-size:18px">🔬</span><h4>AI Diagnosis Report</h4></div>
+      <div class="diag-body">
+        <div class="diag-row"><span class="diag-lbl">Condition</span><span class="diag-val"><strong>${r.d}</strong></span></div>
+        <div class="diag-row"><span class="diag-lbl">Severity</span>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span class="diag-val" style="color:${sc}">${sl}</span><span style="font-size:11px;color:var(--text3)">${r.s}/100</span></div>
+            <div class="sev-bar"><div class="sev-fill" style="width:0%;background:linear-gradient(90deg,${sc}88,${sc})" id="sf${Date.now()}"></div></div>
+          </div>
+        </div>
+        <div class="diag-row"><span class="diag-lbl">Medicines</span><div class="med-chips">${meds}</div></div>
+      </div>
+      <div class="diag-footer">⚠️ <span>${r.a}</span></div>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-top:10px">This is AI-generated. Please consult a licensed doctor.</div>
+  </div>`;
+  a.appendChild(d);
+  a.scrollTop = a.scrollHeight;
+  // animate sev bar
+  setTimeout(() => {
+    const sf = d.querySelector('.sev-fill');
+    if (sf) sf.style.width = r.s + '%';
+  }, 100);
+  // update sidebar
+  const sc2 = document.getElementById('sev-content');
+  if (sc2) sc2.innerHTML = `
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+      <span style="font-size:13px;font-weight:600">${r.d.substring(0,26)}…</span>
+      <span style="color:${sc};font-size:12px;font-weight:700">${sl}</span>
+    </div>
+    <div class="sev-bar"><div class="sev-fill" style="width:${r.s}%;background:linear-gradient(90deg,${sc}88,${sc})"></div></div>
+    <p style="font-size:11px;color:var(--text2);margin-top:8px">Score: ${r.s}/100</p>`;
+}
+
+let tyEl = null;
+function showTyping() {
+  const a = document.getElementById('msgs');
+  tyEl = document.createElement('div');
+  tyEl.className = 'msg bot';
+  tyEl.innerHTML = '<div class="msg-name">Dr. MediCore AI</div><div class="typing"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>';
+  a.appendChild(tyEl); a.scrollTop = a.scrollHeight;
+}
+function hideTyping() { if(tyEl){tyEl.remove();tyEl=null;} }
+
+function sendChat() {
+  const i = document.getElementById('chat-in');
+  const t = i.value.trim(); if (!t) return;
+  i.value = ''; i.style.height = 'auto';
+  addMsg(t, 'user');
+  showTyping();
+  setTimeout(() => {
+    hideTyping();
+    const r = detect(t);
+    r ? addDiag(r) : addMsg("I need a bit more detail to analyze your symptoms. Please describe: <br>• <strong>Location</strong> of pain/discomfort<br>• <strong>Duration</strong> (how long)<br>• <strong>Associated symptoms</strong> (fever, nausea, etc.)<br><br>Or tap one of the quick symptom buttons below.", 'bot');
+  }, 1600 + Math.random() * 600);
+}
+
+function qsend(t) { document.getElementById('chat-in').value = t; sendChat(); }
+function clearChat() {
+  document.getElementById('msgs').innerHTML = '';
+  setTimeout(() => addMsg("Chat cleared. I'm ready for a new consultation. Describe your symptoms and I'll analyze them.", 'bot'), 100);
+}
+function chatKey(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();} }
+function autoH(el) { el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,100)+'px'; }
+
+let bpArr = [];
+function tapBP(el, name) {
+  el.classList.toggle('pain');
+  if (el.classList.contains('pain')) {
+    bpArr.push(name);
+    const inp = document.getElementById('chat-in');
+    if (!inp.value) inp.value = `Pain/discomfort in: ${bpArr.join(', ')}`;
+    else inp.value = inp.value.replace(/Pain\/discomfort in:.*/,'') + ` Pain in ${name}`;
+  } else {
+    bpArr = bpArr.filter(b => b !== name);
+  }
+}
+
+// ═══════ VOICE ═══════
+let recog = null, isListening = false;
+function toggleVoice() {
+  const mb = document.getElementById('mic-btn'), mf = document.getElementById('mic-fab');
+  if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+    notif('❌ Voice recognition not supported. Use Chrome.', 'var(--c3)'); return;
+  }
+  if (isListening) { recog && recog.stop(); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recog = new SR();
+  recog.lang = 'en-IN'; recog.continuous = false; recog.interimResults = true;
+  recog.onstart = () => {
+    isListening = true;
+    [mb, mf].forEach(b => { if(b) b.classList.add('active','on'); });
+    document.getElementById('chat-in').placeholder = '🎙️ Listening to your symptoms…';
+    notif('🎙️ Listening… speak your symptoms now', 'var(--c3)');
+  };
+  recog.onresult = e => {
+    const t = Array.from(e.results).map(r => r[0].transcript).join('');
+    document.getElementById('chat-in').value = t;
+  };
+  recog.onend = () => {
+    isListening = false;
+    [mb, mf].forEach(b => { if(b) b.classList.remove('active','on'); });
+    document.getElementById('chat-in').placeholder = 'Describe your symptoms in detail…';
+    const v = document.getElementById('chat-in').value.trim();
+    if (v) sendChat();
+  };
+  recog.onerror = () => {
+    isListening = false;
+    [mb, mf].forEach(b => { if(b) b.classList.remove('active','on'); });
+  };
+  recog.start();
+}
+
+// Background SOS voice listen
+try {
+  const bg = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+  bg.continuous = true; bg.lang = 'en-IN';
+  bg.onresult = e => {
+    const t = e.results[e.results.length-1][0].transcript.toLowerCase();
+    if (/\bsos\b|help me|emergency|accident/.test(t)) startSOS();
+  };
+  bg.start();
+} catch(e) {}
+
+// ═══════ SOS ═══════
+let sosT = null, sosN = 5;
+function startSOS() {
+  sosN = 5;
+  document.getElementById('cd').textContent = sosN;
+  document.getElementById('sos-overlay').classList.add('open');
+  sosT = setInterval(() => {
+    sosN--;
+    document.getElementById('cd').textContent = sosN;
+    if (sosN <= 0) {
+      clearInterval(sosT);
+      document.getElementById('sos-overlay').classList.remove('open');
+      activateSOS();
+    }
+  }, 1000);
+}
+function cancelSOS() {
+  clearInterval(sosT);
+  document.getElementById('sos-overlay').classList.remove('open');
+  notif('✅ SOS Cancelled', 'var(--c2)');
+}
+function activateSOS() {
+  getGPS();
+  go('sos');
+  const dots = document.querySelectorAll('.tl-dot');
+  let i = 0;
+  const iv = setInterval(() => {
+    if (i > 0) { dots[i-1].classList.remove('active'); dots[i-1].classList.add('done'); }
+    if (i < dots.length) { dots[i].classList.add('active'); i++; }
+    else clearInterval(iv);
+  }, 700);
+  notif('🚨 SOS Active! Calling contacts & sharing location…', 'var(--c3)', 5000);
+}
+function addContact() {
+  const n = prompt('Contact name:'); if (!n) return;
+  const p = prompt('Phone number:'); if (!p) return;
+  const g = document.getElementById('ec-grid');
+  const last = g.lastElementChild;
+  const card = document.createElement('div');
+  card.className = 'ec-card';
+  card.innerHTML = `<div class="ec-ava">👤</div><div class="ec-info"><h4>${n}</h4><p>${p}</p></div><div class="ec-btns"><button class="icon-btn" onclick="notif('📞 Calling ${n}…','var(--c2)')">📞</button><button class="icon-btn">✏️</button></div>`;
+  g.insertBefore(card, last);
+  notif(`✅ ${n} added as emergency contact`, 'var(--c2)');
+}
+
+// ═══════ MAP ═══════
+function pinFocus(id, name, desc, dist) {
+  document.getElementById('place-content').innerHTML = `
+    <h2 style="font-family:'Outfit';font-size:20px;font-weight:800;margin-bottom:6px">${name}</h2>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:16px">${desc}</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="loc-stat"><div class="loc-stat-val" style="font-size:18px">${dist}</div><div class="loc-stat-lbl">Distance</div></div>
+      <div class="loc-stat"><div class="loc-stat-val" style="font-size:18px;color:var(--c2)">Open</div><div class="loc-stat-lbl">Status</div></div>
+    </div>`;
+  document.getElementById('place-overlay').classList.add('open');
+}
+
+function setFilter(btn, type) {
+  document.querySelectorAll('.ftab').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  ['hospital','doctor','pharmacy','blood'].forEach(t => {
+    const el = document.getElementById('list-'+t);
+    if (el) el.style.display = (type==='all' || type===t) ? '' : 'none';
+  });
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ═══════ LOCATION ═══════
+function toggleShare() { notif('📡 Live location sharing started!', 'var(--c1)'); }
+function copyLink() {
+  navigator.clipboard.writeText('https://mediai.live/track/u9f2ab3c').then(()=>notif('📋 Link copied!','var(--c2)')).catch(()=>notif('Link: mediai.live/track/u9f2ab3c','var(--c1)'));
+}
+function ctoggle(el, name) {
+  notif(el.checked ? `✅ Sharing location with ${name}` : `❌ Stopped sharing with ${name}`, el.checked ? 'var(--c2)' : 'var(--c3)');
+}
+
+// ═══════ NOTIFICATIONS ═══════
+let nT = null;
+function notif(msg, color='var(--c1)', dur=3200) {
+  const b = document.getElementById('notif-bar');
+  b.textContent = msg; b.style.borderColor = color;
+  b.classList.add('show');
+  clearTimeout(nT);
+  nT = setTimeout(()=>b.classList.remove('show'), dur);
+}
+
+// ═══════ INIT ═══════
+window.addEventListener('load', () => {
+  setTimeout(() => addMsg("👋 Hello! I'm <strong>Dr. MediCore AI</strong>, your intelligent medical assistant.<br><br>Please describe your symptoms in detail — location, duration, severity. I'll analyze them and provide a diagnosis with recommended medicines.<br><br>You can also tap body parts on the map to the right, use quick chips below, or press 🎙️ for <strong>voice input</strong>.", 'bot'), 300);
+  setTimeout(() => addMsg("💡 <em>Tip: Say \"SOS\" aloud or press the 🆘 button anytime for emergency alerts to your contacts.</em>", 'bot'), 1200);
+});
+</script>
+</body>
+</html>
